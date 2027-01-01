@@ -60,7 +60,7 @@ button:focus-visible{outline:2px solid var(--gd);outline-offset:3px}
 <div id="hint">اسحب للف حواليك، واضغط على الدواير للتنقل</div>
 <div id="err">الجهاز ده مش قادر يعرض الجولة. جرّب متصفح تاني.</div>
 <script>
-const IMG={"bath1":"pano/bath1.jpg?v=2701012144","bath2":"pano/bath2.jpg?v=2701012145","bed1_1":"pano/bed1_1.jpg?v=2701012143","bed1_2":"pano/bed1_2.jpg?v=2701012144","bed2_1":"pano/bed2_1.jpg?v=2701012145","bed2_2":"pano/bed2_2.jpg?v=2701012146","entry":"pano/entry.jpg?v=2701012138","guest":"pano/guest.jpg?v=2701012142","kitchen":"pano/kitchen.jpg?v=2701012142","living_1":"pano/living_1.jpg?v=2701012139","living_2":"pano/living_2.jpg?v=2701012140","living_3":"pano/living_3.jpg?v=2701012140","living_4":"pano/living_4.jpg?v=2701012141","lobby":"pano/lobby.jpg?v=2701012143"};
+const IMG={"bath1":"pano/bath1.jpg?v=2701020047","bath2":"pano/bath2.jpg?v=2701020047","bed1_1":"pano/bed1_1.jpg?v=2701020047","bed1_2":"pano/bed1_2.jpg?v=2701020047","bed2_1":"pano/bed2_1.jpg?v=2701020047","bed2_2":"pano/bed2_2.jpg?v=2701020047","entry":"pano/entry.jpg?v=2701020047","guest":"pano/guest.jpg?v=2701020047","kitchen":"pano/kitchen.jpg?v=2701020047","living_1":"pano/living_1.jpg?v=2701020047","living_2":"pano/living_2.jpg?v=2701020047","living_3":"pano/living_3.jpg?v=2701020047","living_4":"pano/living_4.jpg?v=2701020047","lobby":"pano/lobby.jpg?v=2701020047"};
 // نقط الجولة: الاسم، الوصف، المكان على المسقط بالمتر، واتجاه البداية، والنقط اللي توصل لها
 const P={"entry":{"r":"entry","n":"المدخل","s":"أول ما تدخل من باب الشقة","x":2.6,"y":1.0,"v":95,"l":[{"to":"living_1"},{"to":"guest","at":[3.3,2.0]}]},
 "living_1":{"r":"living","n":"الصالة والسفرة","s":"من ناحية المدخل","x":4.4,"y":1.45,"v":120,"l":[{"to":"entry"},{"to":"living_2","t":"عند التلفزيون"},{"to":"living_4","t":"ناحية المطبخ"}]},
@@ -96,14 +96,16 @@ function setup(){
  for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
 function put(im){const m=gl.getParameter(gl.MAX_TEXTURE_SIZE);let s=im;if(im.naturalWidth>m){s=document.createElement('canvas');s.width=m;s.height=m/2;s.getContext('2d').drawImage(im,0,0,m,m/2)}
  gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,s)}
-const cache={};function load(k){return cache[k]=cache[k]||new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>{delete cache[k];no()};i.src=IMG[k]})}
+// الموبايل ياخد 4096 والكمبيوتر ياخد 6144، ولو الكبيرة ما اتحملتش يرجع للصغيرة
+const HD=matchMedia('(pointer:fine)').matches&&innerWidth*(devicePixelRatio||1)>=1200;
+const cache={};function load(k){return cache[k]=cache[k]||new Promise((ok,no)=>{const i=new Image,s=IMG[k],h=HD&&s.startsWith('pano/')?s.replace('pano/','pano/hd/'):s;i.onload=()=>ok(i);i.onerror=()=>{if(h!==s&&!i._r){i._r=1;i.src=s;return}delete cache[k];no()};i.src=h})}
 const bear=(a,b)=>Math.atan2(P[b].x-P[a].x,P[a].y-P[b].y);
 function aim(a,l){return l.at?Math.atan2(l.at[0]-P[a].x,P[a].y-l.at[1]):bear(a,l.to)}
 async function go(k,y){
  if(busy||!P[k]||k===cur)return;busy=true;$('#f').style.opacity=1;
  try{const[im]=await Promise.all([load(k),new Promise(r=>setTimeout(r,cur?330:0))]);put(im)}catch(e){busy=false;$('#f').style.opacity=0;return}
  cur=k;const p=P[k];yaw=y===undefined?p.v*D:y;pit=(p.p||-6)*D;vy=vp=0;$('#name').innerHTML=p.n+'<small>'+p.s+'</small>';hot();map();dirty=true;$('#f').style.opacity=0;busy=false;
- p.l.forEach(l=>load(l.to).catch(()=>{}))}
+ for(const c in cache)if(c!==k&&!p.l.some(l=>l.to===c))delete cache[c];p.l.forEach(l=>load(l.to).catch(()=>{}))}
 function hot(){const h=$('#hs');h.innerHTML='';P[cur].l.forEach(l=>{const b=document.createElement('button');b.className='h';b.innerHTML='<i></i><span>'+(l.t||P[l.to].n)+'</span>';
  const q=l.at||[P[l.to].x,P[l.to].y],d=Math.hypot(q[0]-P[cur].x,q[1]-P[cur].y);b._a=aim(cur,l);b._p=-Math.atan2(1,Math.max(1.5,d));
  b.onclick=()=>go(l.to,room(l.to)===room(cur)?bear(cur,l.to):undefined);h.append(b)})}
