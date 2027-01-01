@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -564,7 +564,7 @@ function enter(){const s=S[cur];s.classList.add('on');upd();count(s);s.dispatchE
 function count(sl){$$('[data-count]',sl).forEach(el=>{const n=+el.dataset.count,t0=performance.now()+1100;el.textContent='0';(function f(){const k=Math.max(0,Math.min(1,(performance.now()-t0)/1800));el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})()})}
 function setLang(l){H.lang=l;H.dir=l==='ar'?'rtl':'ltr';S.forEach(s=>s.dispatchEvent(new Event('lang')));save('apt02-lang',l)}
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},get=k=>{try{return localStorage.getItem(k)}catch(e){}};
-function theme(d){H.classList.toggle('dark',d);save('apt02-dark',d?1:0)}
+function theme(d){H.classList.toggle('dark',d)}
 const next=()=>go(want+1),prev=()=>go(want-1);
 function full(){try{const p=document.fullscreenElement?document.exitFullscreen():H.requestFullscreen&&H.requestFullscreen();p&&p.catch(()=>{})}catch(e){}}if(!document.fullscreenEnabled)$('#bFull').style.display='none';
 $('#bPrev').onclick=prev;$('#bNext').onclick=next;$('#bFull').onclick=full;$('#bLang').onclick=()=>setLang(H.lang==='ar'?'en':'ar');$('#bTheme').onclick=()=>theme(!H.classList.contains('dark'));
@@ -621,7 +621,7 @@ addEventListener('touchend',e=>{if(tx===null||ov.classList.contains('open'))retu
 const nav=$('#nav');let ht;function wake(){nav.classList.remove('hide');clearTimeout(ht);if(innerHeight<500||!matchMedia('(pointer:coarse)').matches)ht=setTimeout(()=>nav.classList.add('hide'),3000)}['mousemove','touchstart','keydown'].forEach(e=>addEventListener(e,wake,{passive:true}));wake();
 
 /* ---------- البداية ---------- */
-if(get('apt02-dark')==='1')theme(true);if(get('apt02-lang')==='en')setLang('en');
+if(get('apt02-lang')==='en')setLang('en');
 const sp=$('#splash'),h0=Math.min(S.length,parseInt(location.hash.slice(1))||1);cur=want=h0-1;upd();let done=0;
 async function start(){if(done)return;done=1;await load(cur);sp.classList.add('go');setTimeout(()=>sp.remove(),1400);enter();setTimeout(()=>$('#hint').classList.add('hide'),6500)}
 if(h0>1){sp.style.transition='none';start()}
